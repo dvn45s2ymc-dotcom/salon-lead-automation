@@ -1,0 +1,1173 @@
+{
+  "name": "salon-lead-automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "salon/inquiry",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "90ea7a73-2a93-4765-aee8-7146dc3469d5",
+      "name": "Inquiry Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1180,
+        260
+      ],
+      "webhookId": "7641c3c0-d845-4405-8da8-1b4134e63624",
+      "notes": "Public form / website chat / phone-missed-call adapter posts here: name, email, phone, service, preferred_time, message, source."
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": [
+          {
+            "id": "f327c593-5221-4360-a086-0f3e478a1991",
+            "name": "inquiry_id",
+            "value": "={{ $json.body.inquiry_id || $json.body.id || $now.toMillis() }}",
+            "type": "string"
+          },
+          {
+            "id": "1164c8d3-c207-4ce1-a36d-960a3ef828d5",
+            "name": "client_name",
+            "value": "={{ $json.body.name || $json.body.client_name || '' }}",
+            "type": "string"
+          },
+          {
+            "id": "4a2ba469-af0d-40f2-aa3e-503163b0656d",
+            "name": "client_email",
+            "value": "={{ $json.body.email || '' }}",
+            "type": "string"
+          },
+          {
+            "id": "4073d14f-f8c2-4fd7-a91b-3ea409eecd07",
+            "name": "client_phone",
+            "value": "={{ $json.body.phone || $json.body.sms || '' }}",
+            "type": "string"
+          },
+          {
+            "id": "047c36d4-e701-4ac7-a1a8-9caac35afee4",
+            "name": "service",
+            "value": "={{ $json.body.service || '' }}",
+            "type": "string"
+          },
+          {
+            "id": "8796d9a0-f2cf-4831-a44d-feaa0772ce52",
+            "name": "preferred_time",
+            "value": "={{ $json.body.preferred_time || $json.body.preferredTime || '' }}",
+            "type": "string"
+          },
+          {
+            "id": "c43bef34-6bc7-4e78-a8cd-5046d87ff7d0",
+            "name": "message",
+            "value": "={{ $json.body.message || $json.body.notes || '' }}",
+            "type": "string"
+          },
+          {
+            "id": "55157365-0eb4-4bf0-a4ea-e7f093ce55b0",
+            "name": "source",
+            "value": "={{ $json.body.source || $json.body.channel || 'website' }}",
+            "type": "string"
+          },
+          {
+            "id": "61654209-14a8-4221-ad58-cd9fab9ae82d",
+            "name": "received_at",
+            "value": "={{ $now.toISO() }}",
+            "type": "string"
+          }
+        ],
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "a01007f2-8349-42b7-ac50-d6c62d55b13e",
+      "name": "Normalize Inquiry",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -960,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f377db38-25f8-4e22-a02d-b58945176b08",
+              "leftValue": "={{ $json.client_phone || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "2d06724e-7c3c-4137-a055-9e1814b0ed8b",
+              "leftValue": "={{ $json.client_email || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "b98701a1-f207-4401-82f7-f8a54e3c6888",
+      "name": "Has Contact Channel?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -740,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SALON_EMAIL_ADAPTER_URL || 'https://email-adapter.example.com/v1/auto-reply' }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Adapter-Key",
+              "value": "={{ $env.SALON_ADAPTER_KEY || 'REPLACE_WITH_ADAPTER_KEY' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: 'email', template: 'inquiry_auto_reply', inquiry_id: $json.inquiry_id, to: $json.client_email, client_name: $json.client_name, service: $json.service, preferred_time: $json.preferred_time, body: 'Hi ' + ($json.client_name || 'there') + ', thanks for reaching out! We received your inquiry' + ($json.service ? ' about ' + $json.service : '') + ' and will get back to you very shortly with available times.' }) }}",
+        "options": {}
+      },
+      "id": "a5b03972-c339-4c44-afb4-695bcef917f6",
+      "name": "Auto-Reply · Email Adapter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -500,
+        140
+      ],
+      "notes": "Email/SMS adapter contract: POST { to, template, body, ... } -> 200 OK. Swap for SendGrid, Postmark, Resend, Mailgun or the salon's existing email tool."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SALON_SMS_ADAPTER_URL || 'https://sms-adapter.example.com/v1/auto-reply' }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Adapter-Key",
+              "value": "={{ $env.SALON_ADAPTER_KEY || 'REPLACE_WITH_ADAPTER_KEY' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: 'sms', template: 'inquiry_auto_reply', inquiry_id: $json.inquiry_id, to: $('Normalize Inquiry').item.json.client_phone, client_name: $('Normalize Inquiry').item.json.client_name, service: $('Normalize Inquiry').item.json.service, body: 'Hi ' + ($('Normalize Inquiry').item.json.client_name || 'there') + ', thanks for your message! We just got your inquiry and will confirm your appointment options shortly. Reply STOP to opt out.' }) }}",
+        "options": {}
+      },
+      "id": "50c99d42-ce6f-4846-81a4-3b4395c8b628",
+      "name": "Auto-Reply · SMS Adapter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -280,
+        140
+      ],
+      "notes": "Swap for Twilio, Vonage, MessageBird or the salon's existing SMS tool. Skip this node (disable) if the salon uses email only."
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#salon-leads",
+          "mode": "name"
+        },
+        "messageType": "text",
+        "text": "=:inbox_tray: *New inquiry in < 1 min*\nClient: {{ $('Normalize Inquiry').item.json.client_name || 'Unknown' }} · source: {{ $('Normalize Inquiry').item.json.source }}\nService: {{ $('Normalize Inquiry').item.json.service || 'n/a' }} · Preferred time: {{ $('Normalize Inquiry').item.json.preferred_time || 'n/a' }}\nEmail: {{ $('Normalize Inquiry').item.json.client_email || 'n/a' }} · Phone: {{ $('Normalize Inquiry').item.json.client_phone || 'n/a' }}\nMessage: {{ $('Normalize Inquiry').item.json.message || 'n/a' }}\nAuto-reply already sent. Please reply personally within the hour.",
+        "otherOptions": {}
+      },
+      "id": "dfe6956a-d88c-48c1-a4aa-a4fc6641d8bf",
+      "name": "Staff Alert · Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        -60,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.SALON_TELEGRAM_CHAT_ID || '-1000000000000' }}",
+        "text": "=New inquiry from {{ $('Normalize Inquiry').item.json.client_name || 'Unknown' }} ({{ $('Normalize Inquiry').item.json.source }}). Service: {{ $('Normalize Inquiry').item.json.service || 'n/a' }}. Phone: {{ $('Normalize Inquiry').item.json.client_phone || 'n/a' }}. Email: {{ $('Normalize Inquiry').item.json.client_email || 'n/a' }}. Auto-reply sent; reply personally within the hour.",
+        "additionalFields": {}
+      },
+      "id": "4555c69b-7c09-41d3-8921-32c39e8881fe",
+      "name": "Staff Alert · Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#salon-leads",
+          "mode": "name"
+        },
+        "messageType": "text",
+        "text": "=:warning: *Manual follow-up needed* — new inquiry from {{ $('Normalize Inquiry').item.json.client_name || 'Unknown' }} has no email or phone on file.\nSource: {{ $('Normalize Inquiry').item.json.source }} · Message: {{ $('Normalize Inquiry').item.json.message || 'n/a' }}",
+        "otherOptions": {}
+      },
+      "id": "22ad7703-daa0-42ea-b654-b9357fe0161f",
+      "name": "Staff Alert · Missing Contact (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        -500,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "salon/visit-completed",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "0b70d279-7658-446e-9971-6b6321c88f4b",
+      "name": "Visit Completed Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1180,
+        800
+      ],
+      "webhookId": "fd93ec69-1ff9-4c50-8d0b-6f49b9b75fa2",
+      "notes": "POS / booking system / staff tablet posts here when a client checks out: visit_id, name, email, phone, service, staff, review_link."
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": [
+          {
+            "id": "9120fdc0-a987-423a-a7ec-6af7bfa55cef",
+            "name": "visit_id",
+            "value": "={{ $json.body.visit_id || $json.body.id || $now.toMillis() }}",
+            "type": "string"
+          },
+          {
+            "id": "1164c8d3-c207-4ce1-a36d-960a3ef828d5",
+            "name": "client_name",
+            "value": "={{ $json.body.name || $json.body.client_name || '' }}",
+            "type": "string"
+          },
+          {
+            "id": "4a2ba469-af0d-40f2-aa3e-503163b0656d",
+            "name": "client_email",
+            "value": "={{ $json.body.email || '' }}",
+            "type": "string"
+          },
+          {
+            "id": "4073d14f-f8c2-4fd7-a91b-3ea409eecd07",
+            "name": "client_phone",
+            "value": "={{ $json.body.phone || $json.body.sms || '' }}",
+            "type": "string"
+          },
+          {
+            "id": "047c36d4-e701-4ac7-a1a8-9caac35afee4",
+            "name": "service",
+            "value": "={{ $json.body.service || '' }}",
+            "type": "string"
+          },
+          {
+            "id": "62c44570-5549-4465-a3f5-7c5f021aa163",
+            "name": "staff_name",
+            "value": "={{ $json.body.staff || $json.body.stylist || '' }}",
+            "type": "string"
+          },
+          {
+            "id": "31e7be11-a6b6-4f4b-a24b-c1218125883f",
+            "name": "review_link",
+            "value": "={{ $json.body.review_link || $env.SALON_REVIEW_LINK || '' }}",
+            "type": "string"
+          },
+          {
+            "id": "ead529bb-78d6-4539-a370-67f37e022089",
+            "name": "visit_completed_at",
+            "value": "={{ $json.body.completed_at || $now.toISO() }}",
+            "type": "string"
+          }
+        ],
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "a28c76f4-eaa6-4f3b-92e5-6c14644b465a",
+      "name": "Normalize Visit",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -960,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f377db38-25f8-4e22-a02d-b58945176b08",
+              "leftValue": "={{ $json.client_phone || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "2d06724e-7c3c-4137-a055-9e1814b0ed8b",
+              "leftValue": "={{ $json.client_email || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "63f4f01a-f8bf-4706-9736-47773082f7ce",
+      "name": "Client Has Email or Phone?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -740,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 2,
+        "unit": "hours"
+      },
+      "id": "be5053aa-0155-4f81-b3f5-7a389ce3b9f8",
+      "name": "Review Delay · 2h",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -500,
+        680
+      ],
+      "webhookId": "43502e43-e8d3-4426-8d0a-77873ab25349",
+      "notes": "Sends the review request 2 hours after checkout (change amount to taste; 1-24h)."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SALON_EMAIL_ADAPTER_URL || 'https://email-adapter.example.com/v1/review-request' }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Adapter-Key",
+              "value": "={{ $env.SALON_ADAPTER_KEY || 'REPLACE_WITH_ADAPTER_KEY' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: 'email', template: 'review_request', visit_id: $json.visit_id, to: $json.client_email, client_name: $json.client_name, service: $json.service, staff_name: $json.staff_name, review_link: $json.review_link, body: 'Hi ' + ($json.client_name || 'there') + ', thank you for visiting us today! If you loved your ' + ($json.service || 'visit') + ', would you mind leaving us a quick review? ' + ($json.review_link || '') + ' It means a lot to our team.' }) }}",
+        "options": {}
+      },
+      "id": "75b29685-ffd5-4cbd-adb0-f2cf26f7c85f",
+      "name": "Review Request · Email Adapter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -280,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SALON_SMS_ADAPTER_URL || 'https://sms-adapter.example.com/v1/review-request' }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Adapter-Key",
+              "value": "={{ $env.SALON_ADAPTER_KEY || 'REPLACE_WITH_ADAPTER_KEY' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: 'sms', template: 'review_request', visit_id: $('Normalize Visit').item.json.visit_id, to: $('Normalize Visit').item.json.client_phone, client_name: $('Normalize Visit').item.json.client_name, service: $('Normalize Visit').item.json.service, review_link: $('Normalize Visit').item.json.review_link, body: 'Hi ' + ($('Normalize Visit').item.json.client_name || 'there') + ', thanks for visiting us today! If you enjoyed your visit, a quick Google review would make our day: ' + ($('Normalize Visit').item.json.review_link || '') + ' Reply STOP to opt out.' }) }}",
+        "options": {}
+      },
+      "id": "d67af551-dc2a-4af2-9bde-c885a7624d07",
+      "name": "Review Request · SMS Adapter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -60,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#salon-leads",
+          "mode": "name"
+        },
+        "messageType": "text",
+        "text": "=:star: Review request sent to {{ $('Normalize Visit').item.json.client_name || 'client' }} ({{ $('Normalize Visit').item.json.service || 'visit' }}) — visit {{ $('Normalize Visit').item.json.visit_id }}.",
+        "otherOptions": {}
+      },
+      "id": "6feea477-aef1-4a84-ac21-990d2eacf27c",
+      "name": "Review Request Sent · Slack Log",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#salon-leads",
+          "mode": "name"
+        },
+        "messageType": "text",
+        "text": "=:warning: Visit {{ $('Normalize Visit').item.json.visit_id }} ({{ $('Normalize Visit').item.json.client_name || 'Unknown' }}) has no email or phone — send the review request manually.",
+        "otherOptions": {}
+      },
+      "id": "7babfbc1-3d00-40b2-96fe-21fd399e1006",
+      "name": "Staff Alert · No Contact for Review (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        -500,
+        980
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "3cd85cd4-6e41-4655-b120-37aa635337b9",
+      "name": "Every 15 Min · Reminder Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1180,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.SALON_BOOKING_ADAPTER_URL || 'https://booking-adapter.example.com') + '/v1/appointments/upcoming?window_hours=24&reminder_sent=false' }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Adapter-Key",
+              "value": "={{ $env.SALON_ADAPTER_KEY || 'REPLACE_WITH_ADAPTER_KEY' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7157497e-3093-4613-8910-1f055a904bd1",
+      "name": "Fetch Upcoming Appointments (Booking Adapter)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -960,
+        1280
+      ],
+      "notes": "Booking adapter returns { appointments: [ { appointment_id, client_name, client_email, client_phone, service, starts_at, hours_until, status } ] }. Replace with the salon's booking tool API or a Google Sheets lookup."
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "appointments",
+        "options": {}
+      },
+      "id": "ced4dde0-bcdd-4efd-a73e-92d881cd9414",
+      "name": "Split Appointments",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -740,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e3515522-f85e-4cbc-ae3b-4a88ca34adf3",
+              "leftValue": "={{ $json.status || '' }}",
+              "rightValue": "reminded",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "8d27909e-4d38-443e-aeba-bdc8245b2287",
+              "leftValue": "={{ Number($json.hours_until) }}",
+              "rightValue": "24",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b9357cb8-3100-4ba7-b96b-0ffa4c7c83b3",
+      "name": "Due Within 24h & Not Reminded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -520,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SALON_MESSAGING_ADAPTER_URL || 'https://messaging-adapter.example.com/v1/reminder' }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Adapter-Key",
+              "value": "={{ $env.SALON_ADAPTER_KEY || 'REPLACE_WITH_ADAPTER_KEY' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ template: 'appointment_reminder_24h', appointment_id: $json.appointment_id, client_name: $json.client_name, client_email: $json.client_email, client_phone: $json.client_phone, service: $json.service, starts_at: $json.starts_at, body: 'Hi ' + ($json.client_name || 'there') + ', a friendly reminder that your ' + ($json.service || 'appointment') + ' is coming up at ' + ($json.starts_at || 'your scheduled time') + '. Need to change it? Just reply to this message.' }) }}",
+        "options": {}
+      },
+      "id": "76b151e8-7340-4b72-bbdc-da8c9446a4af",
+      "name": "Send 24h Reminder · Messaging Adapter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -280,
+        1180
+      ],
+      "notes": "Adapter picks SMS when client_phone exists, otherwise email."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.SALON_BOOKING_ADAPTER_URL || 'https://booking-adapter.example.com') + '/v1/appointments/' + $('Split Appointments').item.json.appointment_id + '/reminder-sent' }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Adapter-Key",
+              "value": "={{ $env.SALON_ADAPTER_KEY || 'REPLACE_WITH_ADAPTER_KEY' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ appointment_id: $('Split Appointments').item.json.appointment_id, reminder_sent: true, sent_at: $now.toISO() }) }}",
+        "options": {}
+      },
+      "id": "631d6b34-73e7-41ea-bc49-122940074927",
+      "name": "Mark Reminder Sent (Booking Adapter)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -60,
+        1180
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "643d3299-84e4-4c35-bff3-7f69bc1f91ac",
+      "name": "Every 30 Min · No-Show Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1180,
+        1660
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.SALON_BOOKING_ADAPTER_URL || 'https://booking-adapter.example.com') + '/v1/appointments/recent?window_hours=3&status=no_show&rebooking_offer_sent=false' }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Adapter-Key",
+              "value": "={{ $env.SALON_ADAPTER_KEY || 'REPLACE_WITH_ADAPTER_KEY' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4932d21f-835e-43c4-ae55-49bad1d72ac7",
+      "name": "Fetch Recent Appointments (Booking Adapter)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -960,
+        1660
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "appointments",
+        "options": {}
+      },
+      "id": "89ed399a-6920-454d-8d98-a8bef1eecdfc",
+      "name": "Split Recent Appointments",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -740,
+        1660
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f2a53559-e46d-463d-ab83-fb1a503d651b",
+              "leftValue": "={{ $json.status || '' }}",
+              "rightValue": "no_show",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "73ce57dd-daf4-4bf4-8825-dd54b2d7650a",
+      "name": "Is No-Show?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -520,
+        1660
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 1,
+        "unit": "days"
+      },
+      "id": "c000f1ef-23d8-41e0-86df-1f21be155b08",
+      "name": "Rebooking Delay · 1 Day",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -280,
+        1560
+      ],
+      "webhookId": "327652d6-0a58-4842-bda7-2d42ae4c10ce",
+      "notes": "Waits 1 day after the missed slot before the rebooking nudge, so it never feels pushy."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SALON_MESSAGING_ADAPTER_URL || 'https://messaging-adapter.example.com/v1/rebooking' }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Adapter-Key",
+              "value": "={{ $env.SALON_ADAPTER_KEY || 'REPLACE_WITH_ADAPTER_KEY' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ template: 'no_show_rebooking', appointment_id: $('Split Recent Appointments').item.json.appointment_id, client_name: $('Split Recent Appointments').item.json.client_name, client_email: $('Split Recent Appointments').item.json.client_email, client_phone: $('Split Recent Appointments').item.json.client_phone, service: $('Split Recent Appointments').item.json.service, rebooking_link: $('Split Recent Appointments').item.json.rebooking_link, body: 'Hi ' + ($('Split Recent Appointments').item.json.client_name || 'there') + ', we missed you at your ' + ($('Split Recent Appointments').item.json.service || 'appointment') + '! Life happens — want to grab a new time this week? ' + ($('Split Recent Appointments').item.json.rebooking_link || 'Just reply to this message and we will find a slot for you.') }) }}",
+        "options": {}
+      },
+      "id": "589df136-bd90-44e2-9dc3-1db961bc4722",
+      "name": "No-Show Rebooking Offer · Messaging Adapter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -60,
+        1560
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.SALON_BOOKING_ADAPTER_URL || 'https://booking-adapter.example.com') + '/v1/appointments/' + $('Split Recent Appointments').item.json.appointment_id + '/rebooking-offer-sent' }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Adapter-Key",
+              "value": "={{ $env.SALON_ADAPTER_KEY || 'REPLACE_WITH_ADAPTER_KEY' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ appointment_id: $('Split Recent Appointments').item.json.appointment_id, rebooking_offer_sent: true, sent_at: $now.toISO() }) }}",
+        "options": {}
+      },
+      "id": "5dab28f5-ba13-47db-8e3d-e40f6bc752fb",
+      "name": "Mark Rebooking Offer Sent (Booking Adapter)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        160,
+        1560
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#salon-leads",
+          "mode": "name"
+        },
+        "messageType": "text",
+        "text": "=:repeat: No-show follow-up sent to {{ $('Split Recent Appointments').item.json.client_name || 'client' }} ({{ $('Split Recent Appointments').item.json.service || 'appointment' }}) — appointment {{ $('Split Recent Appointments').item.json.appointment_id }}.",
+        "otherOptions": {}
+      },
+      "id": "5588826b-f295-430e-8ab8-ee0f6c156a2a",
+      "name": "Staff Alert · No-Show Follow-up (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        380,
+        1560
+      ]
+    }
+  ],
+  "connections": {
+    "Inquiry Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Inquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Inquiry": {
+      "main": [
+        [
+          {
+            "node": "Has Contact Channel?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Contact Channel?": {
+      "main": [
+        [
+          {
+            "node": "Auto-Reply · Email Adapter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Staff Alert · Missing Contact (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-Reply · Email Adapter": {
+      "main": [
+        [
+          {
+            "node": "Auto-Reply · SMS Adapter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-Reply · SMS Adapter": {
+      "main": [
+        [
+          {
+            "node": "Staff Alert · Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Staff Alert · Slack": {
+      "main": [
+        [
+          {
+            "node": "Staff Alert · Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Visit Completed Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Visit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Visit": {
+      "main": [
+        [
+          {
+            "node": "Client Has Email or Phone?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Client Has Email or Phone?": {
+      "main": [
+        [
+          {
+            "node": "Review Delay · 2h",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Staff Alert · No Contact for Review (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Delay · 2h": {
+      "main": [
+        [
+          {
+            "node": "Review Request · Email Adapter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Request · Email Adapter": {
+      "main": [
+        [
+          {
+            "node": "Review Request · SMS Adapter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Request · SMS Adapter": {
+      "main": [
+        [
+          {
+            "node": "Review Request Sent · Slack Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 15 Min · Reminder Check": {
+      "main": [
+        [
+          {
+            "node": "Fetch Upcoming Appointments (Booking Adapter)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Upcoming Appointments (Booking Adapter)": {
+      "main": [
+        [
+          {
+            "node": "Split Appointments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Appointments": {
+      "main": [
+        [
+          {
+            "node": "Due Within 24h & Not Reminded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Due Within 24h & Not Reminded?": {
+      "main": [
+        [
+          {
+            "node": "Send 24h Reminder · Messaging Adapter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send 24h Reminder · Messaging Adapter": {
+      "main": [
+        [
+          {
+            "node": "Mark Reminder Sent (Booking Adapter)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 30 Min · No-Show Check": {
+      "main": [
+        [
+          {
+            "node": "Fetch Recent Appointments (Booking Adapter)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Recent Appointments (Booking Adapter)": {
+      "main": [
+        [
+          {
+            "node": "Split Recent Appointments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Recent Appointments": {
+      "main": [
+        [
+          {
+            "node": "Is No-Show?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is No-Show?": {
+      "main": [
+        [
+          {
+            "node": "Rebooking Delay · 1 Day",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Rebooking Delay · 1 Day": {
+      "main": [
+        [
+          {
+            "node": "No-Show Rebooking Offer · Messaging Adapter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No-Show Rebooking Offer · Messaging Adapter": {
+      "main": [
+        [
+          {
+            "node": "Mark Rebooking Offer Sent (Booking Adapter)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Rebooking Offer Sent (Booking Adapter)": {
+      "main": [
+        [
+          {
+            "node": "Staff Alert · No-Show Follow-up (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "instanceId": "salon-lead-automation-template-v1",
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "tags": [],
+  "active": false,
+  "versionId": "6f0d2c1e-9f3b-4a7d-8c21-5b1a7e4d9c02"
+}

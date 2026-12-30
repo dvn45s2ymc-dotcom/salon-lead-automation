@@ -1,0 +1,32 @@
+n8n workflow structural validation
+file: workflow/salon-lead-automation.json
+workflow name: 'salon-lead-automation'
+nodes: 30 | connections: 24 | edges: 26 | triggers: 4
+node types:
+  - n8n-nodes-base.httpRequest x10
+  - n8n-nodes-base.if x4
+  - n8n-nodes-base.scheduleTrigger x2
+  - n8n-nodes-base.set x2
+  - n8n-nodes-base.slack x5
+  - n8n-nodes-base.splitOut x2
+  - n8n-nodes-base.telegram x1
+  - n8n-nodes-base.wait x2
+  - n8n-nodes-base.webhook x2
+------------------------------------------------------------
+[PASS] JSON parses — 0 parse errors
+[PASS] top-level 'name' present
+[PASS] top-level 'nodes' present
+[PASS] top-level 'connections' present
+[PASS] top-level 'settings' present
+[PASS] top-level 'meta' present
+[PASS] node required fields — 30 nodes checked
+[PASS] unique node ids — 30 unique ids
+[PASS] unique node names — 30 unique names
+[PASS] connection sources exist — 24 sources
+[PASS] connection targets exist — 26 edges
+[PASS] trigger nodes found — 4 triggers: ['Inquiry Webhook', 'Visit Completed Webhook', 'Every 15 Min · Reminder Check', 'Every 30 Min · No-Show Check']
+[PASS] all nodes reachable from a trigger — 30/30 reachable
+[PASS] Cal.com / Cal.diy references = 0 — 0 hits
+------------------------------------------------------------
+RESULT: PASS — 14/14 checks passed, 0 JSON errors, 0 Cal.com references
+NOTE: structural/schema validation only. Import into a live n8n instance was NOT tested.

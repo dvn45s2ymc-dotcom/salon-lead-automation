@@ -1,0 +1,8 @@
+# Local sales material — never commit (PUBLIC repo)
+targets-50.csv
+outreach-50.md
+*.local.*
+.env
+.env.*
+node_modules/
+.DS_Store
