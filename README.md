@@ -3,7 +3,14 @@
 미용실·네일샵·치과·메드스파 같은 예약제 소상공인을 위한 **문의 1분 내 자동 답장 + 리뷰 요청 + 24시간 전 리마인더 + 노쇼 재예약 유도** 자동화 패키지입니다.
 운영자가 **직접 구축·운영(done-for-you)** 하고, 클라이언트는 완성된 결과물(자동 답장·직원 알림·리마인더·리뷰 요청)만 받습니다.
 
-> 상태: **사전 출시(pre-launch) 템플릿**. 외부로 발송·게시·결제된 것은 없습니다. 결제 링크·계정 생성은 승인 후에만 진행합니다.
+> 상태: **결제 가능 (Live)** — Gumroad에 결제 링크 2종이 공개·발행되어 있습니다(2026-12-31, HTTP 200 확인). 영업 메시지 발송·홍보는 아직 하지 않았습니다.
+>
+> | 상품 | 가격 | 결제 링크 |
+> |---|---|---|
+> | One-Time Setup (일회성 구축) | **$490** | https://howler27050.gumroad.com/l/salon-lead-automation-setup |
+> | Monthly Care (월 멤버십) | **$149 / month** | https://howler27050.gumroad.com/l/salon-lead-automation-monthly |
+>
+> 약정 없음(월 단위, 언제든 해지). **No guaranteed bookings or revenue** — 예약 수·매출·리뷰 증가를 보장하지 않으며, 시스템이 실제로 하는 일(자동 답장·직원 알림·리뷰 요청·리마인더·노쇼 재예약 안내)만 제공합니다.
 
 ---
 
@@ -33,7 +40,7 @@
 1. **워크플로 구조 검증** — `python3 scripts/validate_n8n.py` (현재 14/14 PASS, 상세는 §5).
 2. **n8n 테스트 인스턴스 import·실행 1회** — 실제 n8n UI import 테스트는 아직 미실시(아래 한계 참고). 어댑터 자리에 테스트 수신함(이메일·SMS)을 붙여 3개 흐름을 한 번씩 실행.
 3. **60초 데모 영상 1개** — `DEMO_SCRIPT.md` 대본·6컷 순서 그대로 녹화.
-4. **결제 링크 준비(승인 대기)** — `PAYMENT_SETUP.md` 절차대로 $490 + $149/월 링크 생성. 계정 생성·발송은 승인 후.
+4. **결제 링크 — 준비 완료** — Gumroad에 $490 일회성(https://howler27050.gumroad.com/l/salon-lead-automation-setup)과 $149/월 멤버십(https://howler27050.gumroad.com/l/salon-lead-automation-monthly) 발행 완료. 절차·기록은 `PAYMENT_SETUP.md` 참고.
 5. **타깃 1곳에 데모 제안** — `SALES.md` 기본 틀 사용. 발송은 승인 후에만.
 6. **첫 결제 → 온보딩** — `CHECKLIST.md` 순서대로 구축, 클라이언트에게는 결과물만 전달.
 7. **후순위 상품은 첫 판매 후에만** — `LICENSE_NOTES.md`의 Chatwoot·Listmonk은 1번 판매 전에는 착수하지 않음.
@@ -50,7 +57,7 @@
 | `SALES.md` | 발송 문구 기본 틀, 60초 데모 제안 스크립트, FAQ·거절 대응, n8n 라이선스 경계 안내 |
 | `CHECKLIST.md` | 온보딩 체크리스트, 결제 링크 연결 자리, 클라이언트 전달 범위 |
 | `DEMO_SCRIPT.md` | 60초 영상 대본 + 화면 캡처 순서(1→6컷) |
-| `PAYMENT_SETUP.md` | $490 선불 + $149/월 결제 링크 준비 절차(Stripe Payment Link vs PayPal Subscriptions / Gumroad 비교, 승인 대기) |
+| `PAYMENT_SETUP.md` | $490 선불 + $149/월 결제 링크 준비 절차 및 실행 기록(Gumroad 기존 계정에 2종 발행 완료, Stripe/PayPal 대안 비교) |
 | `LICENSE_NOTES.md` | n8n Fair-Code 허용/금지 요약, Cal.com 제외 이유, 후순위 상품 |
 
 > 고객 타깃 리스트·맞춤 발송 문구 같은 영업 자료는 **이 PUBLIC 저장소에 넣지 않습니다**(로컬 보관).
@@ -143,4 +150,8 @@ RESULT: PASS — 14/14 checks passed, 0 JSON errors, 0 Cal.com references
 ## 7. 가격·결제·문의
 
 - 구축 **$490 선불** + 월 **$149** (약정 없음)
-- 결제 링크 준비 절차: `PAYMENT_SETUP.md` (현재 **승인 대기** — 계정 생성·링크 발급·발송 없음)
+- 결제 링크 (Gumroad, 2026-12-31 발행 · HTTP 200 확인):
+  - One-Time Setup **$490**: https://howler27050.gumroad.com/l/salon-lead-automation-setup
+  - Monthly Care **$149/month**: https://howler27050.gumroad.com/l/salon-lead-automation-monthly
+- 약정 없음 · **No guaranteed bookings or revenue** (예약·매출·리뷰 증가를 보장하지 않음)
+- 절차·환불·실행 기록: `PAYMENT_SETUP.md`

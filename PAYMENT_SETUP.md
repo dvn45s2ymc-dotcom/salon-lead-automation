@@ -1,7 +1,10 @@
 # PAYMENT_SETUP.md — $490 선불 + 월 $149 구독 결제 링크 준비 절차
 
-> **상태: 승인 대기 (아무것도 만들지 않음)**
-> 이 문서 작성 시점에 **어떤 결제 계정도 새로 만들지 않았고, 어떤 결제 링크·상품도 생성·발송하지 않았습니다.** 아래 절차는 승인을 받은 뒤에만 실행합니다.
+> **상태: 2026-12-31 실행 완료 (Gumroad 기존 계정 · 선택지 C)**
+> 기존 Gumroad 계정(`howler27050.gumroad.com`)에 상품 2종을 **생성·발행(Publish)**했습니다(신규 결제 계정 없음, 기존 상품 수정 없음). DM 발송·홍보·정산 설정 변경 없음.
+> - $490 일회성: https://howler27050.gumroad.com/l/salon-lead-automation-setup (상품 ID `ewyrk` · 편집 https://gumroad.com/products/ewyrk/edit)
+> - $149/월 멤버십: https://howler27050.gumroad.com/l/salon-lead-automation-monthly (상품 ID `ebblbc` · 편집 https://gumroad.com/products/ebblbc/edit)
+> 아래는 실행 당시 절차 기록입니다.
 > 수수료·가입 가능 국가는 시점과 계정 유형에 따라 달라집니다. 링크를 만드는 화면에 표시되는 실제 수수료를 확인하고 진행하세요(아래 수치는 참고용이며 단정하지 않습니다).
 
 목표 상품 구조:

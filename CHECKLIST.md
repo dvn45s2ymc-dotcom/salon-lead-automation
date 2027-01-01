@@ -1,20 +1,20 @@
 # CHECKLIST.md — 온보딩·결제 링크 자리·전달 범위
 
-> 이 문서는 **결제가 확인된 뒤** 클라이언트 1곳을 온보딩할 때 쓰는 체크리스트입니다. 결제 링크·계정은 아직 생성하지 않았습니다(승인 대기, `PAYMENT_SETUP.md`).
+> 이 문서는 **결제가 확인된 뒤** 클라이언트 1곳을 온보딩할 때 쓰는 체크리스트입니다. 결제 링크는 2026-12-31 기존 Gumroad 계정(`howler27050.gumroad.com`)에 $490 일회성 상품 + $149/월 멤버십으로 **생성·발행 완료**했습니다(아래 §0). 발송·홍보는 아직 하지 않았습니다.
 
 ---
 
-## 0. 결제 링크 연결 자리 (승인 후 채울 것)
+## 0. 결제 링크 (Gumroad 발행 완료 · 2026-12-31)
 
 | 항목 | 값 | 상태 |
 |---|---|---|
-| 구축비 $490 선불 결제 링크 | `[STRIPE_OR_PAYPAL_SETUP_LINK_490]` | 승인 대기 |
-| 월 $149 구독 링크 | `[STRIPE_OR_PAYPAL_SUBSCRIPTION_LINK_149]` | 승인 대기 |
-| 대안(일회성/수동 갱신) 링크 | `[GUMROAD_OR_INVOICE_LINK]` | 승인 대기 |
+| 구축비 $490 선불 결제 링크 | https://howler27050.gumroad.com/l/salon-lead-automation-setup (Gumroad 상품 `ewyrk`, One-Time Setup) | 생성·발행 완료 (2026-12-31, HTTP 200) |
+| 월 $149 구독 링크 | https://howler27050.gumroad.com/l/salon-lead-automation-monthly (Gumroad 멤버십 `ebblbc`, Monthly Care) | 생성·발행 완료 (2026-12-31, HTTP 200) |
+| 대안(일회성/수동 갱신) 링크 | PayPal 인보이스 (기존 PayPal 계정) | 대안 유지 |
 | 결제 확인 담당·알림 | `[PAYMENT_NOTIFICATION_CHANNEL]` | 미정 |
 | 환불 정책 문구 위치 | `PAYMENT_SETUP.md` §5 | 초안 있음 |
 
-- 결제 링크가 실제로 생기면 위 `[...]` 자리만 교체하고, 이 문서는 PUBLIC 저장소에 그대로 둔다(실제 링크는 승인 후 별도로 관리).
+- 위 Gumroad 링크는 공개·발행 완료 상태다. 나머지 `[...]` 자리(결제 확인 담당·알림)는 정해지면 교체한다.
 - 클라이언트에게는 **결제 확인 후에만** 온보딩을 시작한다.
 
 ---
